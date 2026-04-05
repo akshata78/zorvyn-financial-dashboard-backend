@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Users</title>
+</head>
+<body style="font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:30px;">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+        <div>
+            <h1 style="margin:0;">Manage Users</h1>
+            <p style="margin:5px 0 0 0; color:#666;">
+                Admin Control Panel
+            </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}"
+           style="text-decoration:none; background:black; color:white; padding:12px 18px; border-radius:8px;">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+        <div style="background:#d4edda; color:#155724; padding:12px; border-radius:8px; margin-bottom:20px;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div style="background:white; padding:25px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+
+        <table style="width:100%; border-collapse:collapse;">
+
+            <tr style="background:#fafafa;">
+                <th style="padding:14px; border-bottom:1px solid #ddd;">ID</th>
+                <th style="padding:14px; border-bottom:1px solid #ddd;">Username</th>
+                <th style="padding:14px; border-bottom:1px solid #ddd;">Email</th>
+                <th style="padding:14px; border-bottom:1px solid #ddd;">Role</th>
+                <th style="padding:14px; border-bottom:1px solid #ddd;">Status</th>
+                <th style="padding:14px; border-bottom:1px solid #ddd;">Action</th>
+            </tr>
+
+            {% for user in users %}
+            <tr>
+                <form method="POST" action="{% url 'update-user' user.id %}">
+                    {% csrf_token %}
+
+                    <td style="padding:14px; border-bottom:1px solid #eee;">
+                        {{ user.id }}
+                    </td>
+
+                    <td style="padding:14px; border-bottom:1px solid #eee;">
+                        {{ user.username }}
+                    </td>
+
+                    <td style="padding:14px; border-bottom:1px solid #eee;">
+                        {{ user.email }}
+                    </td>
+
+                    <td style="padding:14px; border-bottom:1px solid #eee;">
+                        <select name="role" style="padding:8px; border-radius:6px;">
+                            <option value="admin" {% if user.role == "admin" %}selected{% endif %}>Admin</option>
+                            <option value="analyst" {% if user.role == "analyst" %}selected{% endif %}>Analyst</option>
+                            <option value="viewer" {% if user.role == "viewer" %}selected{% endif %}>Viewer</option>
+                        </select>
+                    </td>
+
+                    <td style="padding:14px; border-bottom:1px solid #eee;">
+                        <select name="is_active" style="padding:8px; border-radius:6px;">
+                            <option value="true" {% if user.is_active %}selected{% endif %}>Active</option>
+                            <option value="false" {% if not user.is_active %}selected{% endif %}>Inactive</option>
+                        </select>
+                    </td>
+
+                    <td style="padding:14px; border-bottom:1px solid #eee;">
+                        <button type="submit"
+                                style="background:#27ae60; color:white; border:none; padding:10px 14px; border-radius:6px; cursor:pointer;">
+                            Update
+                        </button>
+                    </td>
+
+                </form>
+            </tr>
+            {% endfor %}
+
+        </table>
+    </div>
+
+</body>
+</html>

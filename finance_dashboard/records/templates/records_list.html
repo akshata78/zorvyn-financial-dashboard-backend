@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Financial Records</title>
+</head>
+<body style="font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:30px;">
+
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+        <h1 style="margin:0;">Financial Records</h1>
+
+        <div style="display:flex; gap:12px;">
+            <a href="{% url 'dashboard' %}"
+               style="text-decoration:none; background:white; color:black; padding:12px 18px; border-radius:8px; border:1px solid #ccc;">
+                Dashboard
+            </a>
+
+            {% if request.user.role == 'admin' %}
+            <a href="{% url 'add-record' %}"
+               style="text-decoration:none; background:black; color:white; padding:12px 18px; border-radius:8px;">
+                + Add Record
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div style="background:white; padding:20px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:25px;">
+        <form method="GET" style="display:flex; gap:15px; flex-wrap:wrap; align-items:center;">
+
+            <select name="type" style="padding:10px; border-radius:6px; border:1px solid #ccc;">
+                <option value="">All Types</option>
+                <option value="income" {% if request.GET.type == "income" %}selected{% endif %}>
+                    Income
+                </option>
+                <option value="expense" {% if request.GET.type == "expense" %}selected{% endif %}>
+                    Expense
+                </option>
+            </select>
+
+            <input type="text"
+                   name="category"
+                   placeholder="Category"
+                   value="{{ request.GET.category }}"
+                   style="padding:10px; border-radius:6px; border:1px solid #ccc;">
+
+            <input type="date"
+                   name="date"
+                   value="{{ request.GET.date }}"
+                   style="padding:10px; border-radius:6px; border:1px solid #ccc;">
+
+            <button type="submit"
+                    style="background:black; color:white; padding:10px 16px; border:none; border-radius:6px; cursor:pointer;">
+                Filter
+            </button>
+
+            <a href="{% url 'records-list' %}"
+               style="text-decoration:none; background:#e0e0e0; color:black; padding:10px 16px; border-radius:6px;">
+                Reset
+            </a>
+
+        </form>
+    </div>
+
+    <!-- Records Table -->
+    <div style="background:white; padding:25px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+
+        {% if records %}
+        <table style="width:100%; border-collapse:collapse;">
+
+            <tr style="background:#fafafa;">
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Category</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Type</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Amount</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Date</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Notes</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Actions</th>
+            </tr>
+
+            {% for record in records %}
+            <tr>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.category }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.type }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">₹{{ record.amount }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.date }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.notes }}</td>
+
+                <td style="padding:14px; border-bottom:1px solid #eee;">
+                    {% if request.user.role == 'admin' %}
+                        <a href="{% url 'update-record' record.id %}"
+                           style="text-decoration:none; color:#2c3e50; margin-right:15px;">
+                            Edit
+                        </a>
+
+                        <a href="{% url 'delete-record' record.id %}"
+                           style="text-decoration:none; color:red;"
+                           onclick="return confirm('Are you sure you want to delete this record?');">
+                            Delete
+                        </a>
+                    {% else %}
+                        <span style="color:#888; font-weight:500;">Read Only</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+            <div style="text-align:center; padding:40px;">
+                <p style="font-size:18px; color:#666;">
+                    No records found for the selected filters.
+                </p>
+            </div>
+        {% endif %}
+
+    </div>
+
+</body>
+</html>

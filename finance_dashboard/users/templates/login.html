@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body style="font-family: Arial; background:#f4f4f4; display:flex; justify-content:center; align-items:center; height:100vh;">
+
+
+<style>
+    body {
+        background-color: #f2f2f2;
+        font-family: Arial, sans-serif;
+    }
+
+    .login-container {
+        width: 500px;
+        margin: 60px auto;
+        padding: 40px;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    input {
+        width: 100%;
+        padding: 15px;
+        margin: 15px 0;
+        border: 1px solid #999;
+        font-size: 20px;
+        text-align: center;   /* IMPORTANT */
+        box-sizing: border-box;
+    }
+
+    button {
+        width: 100%;
+        padding: 15px;
+        background: black;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 20px;
+        cursor: pointer;
+    }
+</style>
+    <form method="POST" style="background:white; padding:30px; border-radius:12px; width:350px; box-shadow:0 4px 10px rgba(0,0,0,0.1);">
+        {% csrf_token %}
+        <h2 style="text-align:center;">Login</h2>
+
+        <input type="text" name="username" placeholder="Username"
+               style="width:100%; padding:12px; margin:10px 0;"><br>
+
+        <input type="password" name="password" placeholder="Password"
+               style="width:100%; padding:12px; margin:10px 0;"><br>
+
+        <button type="submit"
+                style="width:100%; padding:12px; background:black; color:white; border:none; border-radius:8px;">
+            Login
+        </button>
+
+        <p style="text-align:center; margin-top:15px;">
+            New user?
+            <a href="{% url 'register' %}">Register</a>
+        </p>
+    </form>
+
+</body>
+</html>

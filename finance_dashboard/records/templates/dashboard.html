@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body style="font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:30px;">
+
+    <!-- Header Section -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:25px;">
+        <div>
+            <h1 style="margin:0;">Welcome, {{ request.user.username }}</h1>
+            <p style="margin:5px 0 0 0; color:#666;">
+                Financial Management Dashboard
+            </p>
+            <p style="margin:5px 0 0 0; color:#888;">
+                Role: {{ request.user.role|title }}
+            </p>
+        </div>
+
+        <a href="{% url 'logout' %}"
+           style="text-decoration:none; background:#e74c3c; color:white; padding:12px 18px; border-radius:8px;">
+            Logout
+        </a>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div style="display:flex; gap:15px; margin-bottom:30px; flex-wrap:wrap;">
+
+        {% if request.user.role == 'admin' %}
+        <a href="{% url 'add-record' %}"
+           style="text-decoration:none; background:black; color:white; padding:12px 18px; border-radius:8px;">
+            + Add Record
+        </a>
+
+        <a href="{% url 'manage-users' %}"
+           style="text-decoration:none; background:#2c3e50; color:white; padding:12px 18px; border-radius:8px;">
+            Manage Users
+        </a>
+        {% endif %}
+
+        {% if request.user.role != 'viewer' %}
+        <a href="{% url 'records-list' %}"
+           style="text-decoration:none; background:white; color:black; padding:12px 18px; border-radius:8px; border:1px solid #ccc;">
+            View Records
+        </a>
+        {% endif %}
+
+    </div>
+
+    <!-- Summary Cards -->
+    <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:30px;">
+
+        <div style="background:white; padding:20px; border-radius:12px; width:220px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+            <h3 style="margin:0 0 10px 0;">Total Records</h3>
+            <p style="font-size:28px; font-weight:bold; margin:0;">
+                {{ total_records }}
+            </p>
+        </div>
+
+        <div style="background:white; padding:20px; border-radius:12px; width:220px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+            <h3 style="margin:0 0 10px 0;">Total Revenue</h3>
+            <p style="font-size:28px; font-weight:bold; margin:0;">
+                ₹{{ total_revenue }}
+            </p>
+        </div>
+
+        <div style="background:white; padding:20px; border-radius:12px; width:220px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+            <h3 style="margin:0 0 10px 0;">Total Expense</h3>
+            <p style="font-size:28px; font-weight:bold; margin:0;">
+                ₹{{ total_expense }}
+            </p>
+        </div>
+
+        <div style="background:white; padding:20px; border-radius:12px; width:220px; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+            <h3 style="margin:0 0 10px 0;">Net Profit</h3>
+            <p style="font-size:28px; font-weight:bold; margin:0;">
+                ₹{{ net_profit }}
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Recent Records Table -->
+    {% if request.user.role != 'viewer' %}
+    <div style="background:white; padding:25px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:30px;">
+        <h2 style="margin-top:0;">Recent Records</h2>
+
+        {% if recent_records %}
+        <table style="width:100%; border-collapse:collapse;">
+
+            <tr style="background:#fafafa;">
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Category</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Type</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Amount</th>
+                <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">Date</th>
+            </tr>
+
+            {% for record in recent_records %}
+            <tr>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.category }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.type }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">₹{{ record.amount }}</td>
+                <td style="padding:14px; border-bottom:1px solid #eee;">{{ record.date }}</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+            <p style="color:#666;">No recent records found.</p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Financial Insights Graph -->
+    <div style="background:white; padding:25px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:30px;">
+        <h2 style="margin-top:0;">Financial Insights</h2>
+        <img src="data:image/png;base64,{{ graph }}"
+             alt="Financial Graph"
+             style="width:100%; max-width:600px;">
+    </div>
+
+<div style="background:white; padding:25px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:30px;">
+    <h2 style="margin-top:0;">Category Wise Totals</h2>
+
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#fafafa;">
+            <th style="padding:14px;">Category</th>
+            <th style="padding:14px;">Total</th>
+        </tr>
+
+        {% for item in category_totals %}
+        <tr>
+            <td style="padding:14px;">{{ item.category }}</td>
+            <td style="padding:14px;">₹{{ item.total }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+<div style="background:white; padding:25px; border-radius:14px; box-shadow:0 4px 10px rgba(0,0,0,0.08); margin-bottom:30px;">
+    <h2 style="margin-top:0;">Monthly Trends</h2>
+
+    {% if monthly_trends %}
+    <table style="width:100%; border-collapse:collapse;">
+        <tr style="background:#fafafa;">
+            <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">
+                Month
+            </th>
+            <th style="padding:14px; text-align:left; border-bottom:1px solid #ddd;">
+                Total Amount
+            </th>
+        </tr>
+
+        {% for trend in monthly_trends %}
+        <tr>
+            <td style="padding:14px; border-bottom:1px solid #eee;">
+                {{ trend.month|date:"F Y" }}
+            </td>
+            <td style="padding:14px; border-bottom:1px solid #eee;">
+                ₹{{ trend.total }}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% else %}
+        <p style="color:#666;">No monthly trend data available.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
